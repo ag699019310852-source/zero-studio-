@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zero Studio</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #0d0b14;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding-bottom: 72px;
+    }
+
+    /* Top Navbar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: #141122;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #7c3aed;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .controls input,
+    .controls select,
+    .watchlist-btn {
+      background: #1f1a33;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .watchlist-btn {
+      background: #7c3aed;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .watchlist-btn.active {
+      background: #5b21b6;
+      outline: 2px solid #c4b5fd;
+    }
+
+    .status-bar {
+      padding: 10px 20px 0;
+      font-size: 0.85rem;
+      color: #a7a0c2;
+    }
+
+    /* Anime Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 16px;
+      padding: 16px 20px 20px;
+    }
+
+    .card {
+      background: #171329;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .card img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      object-position: center 15%;
+      display: block;
+      background: #231d3d;
+    }
+
+    .card-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-sub {
+      font-size: 0.8rem;
+      color: #a7a0c2;
+    }
+
+    .save-mini {
+      background: #262040;
+      color: #e9d5ff;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .save-mini.saved {
+      background: #7c3aed;
+      color: #fff;
+    }
+
+    /* Player Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 4, 10, 0.9);
+      z-index: 50;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 940px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #161226;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h3 {
+      font-size: 1rem;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-ep-btn,
+    .source-btn,
+    .close-btn {
+      background: #2b2447;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-ep-btn:hover:not(:disabled),
+    .source-btn:hover,
+    .close-btn:hover {
+      background: #3a315e;
+    }
+
+    .nav-ep-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .source-btn {
+      background: #5b21b6;
+      border-color: #8b5cf6;
+    }
+
+    /* Server Switcher Bar */
+    .server-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .server-label {
+      font-size: 0.78rem;
+      color: #a7a0c2;
+      margin-right: 4px;
+    }
+
+    .server-btn {
+      background: #1f1a33;
+      color: #e9e5f7;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .server-btn:hover {
+      background: #2b2447;
+    }
+
+    .server-btn.active {
+      background: #7c3aed;
+      border-color: #c4b5fd;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .player-stage video,
+    .player-stage iframe {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 62vh;
+      border: 0;
+      border-radius: 8px;
+      background: #000;
+      display: block;
+    }
+
+    .missing-server-box {
+      aspect-ratio: 16 / 9;
+      max-height: 56vh;
+      padding: 24px;
+      text-align: center;
+      color: #ddd6fe;
+      background: #100d1c;
+      border: 1px dashed rgba(196, 181, 253, 0.28);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .missing-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .missing-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .primary-action-btn {
+      background: #7c3aed;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .primary-action-btn:hover {
+      background: #6d28d9;
+    }
+
+    .ep-meta-info {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #1b1630;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 8px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .ep-meta-info img {
+      width: 112px;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 6px;
+      flex-shrink: 0;
+      background: #262040;
+    }
+
+    .ep-meta-overview {
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: #cfc8ea;
+    }
+
+    /* Season & Episode Picker */
+    .episodes-panel {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .episodes-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .episodes-toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .episodes-toolbar select {
+      background: #1f1a33;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .playable-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: #cfc8ea;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .ep-count {
+      font-size: 0.82rem;
+      color: #a7a0c2;
+    }
+
+    .episodes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .ep-btn {
+      background: #1f1a33;
+      color: #e9e5f7;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .ep-btn:hover {
+      background: #2a2347;
+      border-color: rgba(167, 139, 250, 0.45);
+    }
+
+    .ep-btn.no-server {
+      opacity: 0.62;
+      border-style: dashed;
+    }
+
+    .ep-btn.active {
+      background: #7c3aed;
+      border-color: #c4b5fd;
+      color: #fff;
+      opacity: 1;
+      border-style: solid;
+    }
+
+    .ep-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .ep-num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .ep-pending-tag {
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+    }
+
+    .ep-name {
+      font-size: 0.82rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #141122;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      padding: 8px 4px;
+      z-index: 20;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: #9e96bd;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .nav-item.active,
+    .nav-item:hover {
+      color: #a78bfa;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">Z</div>
+      <span>Zero Studio</span>
+    </div>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Search..." />
+      <select id="genreSelect">
+        <option value="all">All Genres</option>
+      </select>
+      <button class="watchlist-btn" id="watchlistBtn">Watchlist (0)</button>
+    </div>
+  </header>
+
+  <div class="status-bar" id="statusText">Loading catalog...</div>
+  <main class="grid" id="animeGrid"></main>
+
+  <div class="modal" id="playerModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="playerTitle">Now Playing</h3>
+        <div class="modal-actions">
+          <button type="button" class="nav-ep-btn" id="prevEpBtn" style="display:none;">← Prev</button>
+          <button type="button" class="nav-ep-btn" id="nextEpBtn" style="display:none;">Next →</button>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="source-btn" id="headerSourceLink" style="display:none;">Open Source ↗</a>
+          <button type="button" class="close-btn" id="closeModal">✕ Close</button>
+        </div>
+      </div>
+
+      <div class="server-bar" id="serverBar" style="display:none;"></div>
+      <div class="player-stage" id="playerStage"></div>
+      <div class="ep-meta-info" id="epMetaInfo" style="display:none;"></div>
+
+      <div class="episodes-panel" id="episodesPanel" style="display:none;">
+        <div class="episodes-toolbar">
+          <div class="episodes-toolbar-left">
+            <select id="seasonSelect"></select>
+            <label class="playable-toggle">
+              <input type="checkbox" id="onlyPlayableToggle" />
+              <span>Only Playable</span>
+            </label>
+          </div>
+          <span class="ep-count" id="epCountText"></span>
+        </div>
+        <div class="episodes-grid" id="episodesGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-filter="all">HOME</button>
+    <button class="nav-item" id="focusSearch">SEARCH</button>
+    <button class="nav-item" data-filter="Anime">SERIES</button>
+    <button class="nav-item" data-filter="Movie">MOVIES</button>
+    <button class="nav-item" data-filter="Anime">ANIME</button>
+    <button class="nav-item" data-filter="all">CARTOON</button>
+  </nav>
+
+  <script>
+    let animeData = [];
+    let onlyWatchlist = false;
+    let onlyPlayableEpisodes = false;
+    let watchlist = JSON.parse(localStorage.getItem("zero_studio_watchlist") || localStorage.getItem("kitsune_watchlist") || "[]");
+
+    let activeShow = null;
+    let activeSeasons = [];
+    let activeSeasonIdx = 0;
+    let activeEpIdx = 0;
+
+    const grid = document.getElementById("animeGrid");
+    const statusText = document.getElementById("statusText");
+    const searchInput = document.getElementById("searchInput");
+    const genreSelect = document.getElementById("genreSelect");
+    const modal = document.getElementById("playerModal");
+    const playerStage = document.getElementById("playerStage");
+    const playerTitle = document.getElementById("playerTitle");
+    const epMetaInfo = document.getElementById("epMetaInfo");
+    const closeModal = document.getElementById("closeModal");
+    const watchlistBtn = document.getElementById("watchlistBtn");
+    const episodesPanel = document.getElementById("episodesPanel");
+    const seasonSelect = document.getElementById("seasonSelect");
+    const onlyPlayableToggle = document.getElementById("onlyPlayableToggle");
+    const episodesGrid = document.getElementById("episodesGrid");
+    const epCountText = document.getElementById("epCountText");
+    const prevEpBtn = document.getElementById("prevEpBtn");
+    const nextEpBtn = document.getElementById("nextEpBtn");
+    const headerSourceLink = document.getElementById("headerSourceLink");
+    const serverBar = document.getElementById("serverBar");
+
+    function updateWatchlistBtn() {
+      watchlistBtn.textContent = `Watchlist (${watchlist.length})`;
+      watchlistBtn.classList.toggle("active", onlyWatchlist);
+    }
+
+    function isSaved(title) {
+      return watchlist.some((w) => w.title === title);
+    }
+
+    function toggleWatchlist(item) {
+      if (isSaved(item.title)) {
+        watchlist = watchlist.filter((w) => w.title !== item.title);
+      } else {
+        watchlist = [item, ...watchlist];
+      }
+      localStorage.setItem("zero_studio_watchlist", JSON.stringify(watchlist));
+      updateWatchlistBtn();
+      applyFilters();
+    }
+
+    function populateGenres(items) {
+      const genres = Array.from(
+        new Set(items.map((item) => (item.genre || "Anime").trim()).filter(Boolean))
+      ).sort((a, b) => a.localeCompare(b));
+
+      genreSelect.innerHTML = `<option value="all">All Genres</option>`;
+      genres.forEach((g) => {
+        const opt = document.createElement("option");
+        opt.value = g;
+        opt.textContent = g;
+        genreSelect.appendChild(opt);
+      });
+    }
+
+    function getEpisodeTitle(epItem) {
+      const raw = (epItem?.title || epItem?.name || epItem?.episode_title || "").trim();
+      return raw || `Episode ${epItem?.ep ?? ""}`;
+    }
+
+    function renderEpisodeMeta(epItem) {
+      const overview = (epItem?.overview || "").trim();
+      const thumb = (epItem?.thumbnail || epItem?.still || "").trim();
+
+      if (!overview && !thumb) {
+        epMetaInfo.style.display = "none";
+        epMetaInfo.innerHTML = "";
+        return;
+      }
+
+      epMetaInfo.style.display = "flex";
+      epMetaInfo.innerHTML = `
+        ${thumb ? `<img src="${thumb}" alt="${getEpisodeTitle(epItem)}" loading="lazy" onerror="this.style.display='none'">` : ""}
+        <div class="ep-meta-overview">${overview || "Synopsis available soon."}</div>
+      `;
+    }
+
+    function buildServerList(epObj, showObj) {
+      const list = [];
+      const seen = new Set();
+
+      const addServer = (name, url) => {
+        const clean = (url || "").trim();
+        if (!clean || clean === "#" || seen.has(clean)) return;
+        seen.add(clean);
+        list.push({ name, url: clean });
+      };
+
+      if (Array.isArray(epObj?.servers)) {
+        epObj.servers.forEach((s, i) => {
+          if (typeof s === "string") addServer(`Server ${i + 1}`, s);
+          else if (s && s.url) addServer(s.name || `Server ${i + 1}`, s.url);
+        });
+      }
+
+      if (Array.isArray(epObj?.iframes)) {
+        epObj.iframes.forEach((u, i) => addServer(`Iframe ${i + 1}`, u));
+      }
+
+      addServer("Primary Embed", epObj?.embedUrl || epObj?.videoUrl || epObj?.trailerEmbed);
+
+      if (!epObj && Array.isArray(showObj?.servers)) {
+        showObj.servers.forEach((s, i) => {
+          if (typeof s === "string") addServer(`Server ${i + 1}`, s);
+          else if (s && s.url) addServer(s.name || `Server ${i + 1}`, s.url);
+        });
+      }
+
+      if (!epObj) {
+        addServer("Show Embed", showObj?.embedUrl || showObj?.videoUrl || showObj?.trailerEmbed);
+      }
+
+      return list;
+    }
+
+    function hasPlayableServer(epObj, showObj) {
+      return buildServerList(epObj, showObj).length > 0;
+    }
+
+    function findNextPlayableIndices(startSeasonIdx, startEpIdx) {
+      for (let s = startSeasonIdx; s < activeSeasons.length; s++) {
+        const eps = activeSeasons[s]?.episodes || [];
+        const beginEp = s === startSeasonIdx ? startEpIdx + 1 : 0;
+        for (let e = beginEp; e < eps.length; e++) {
+          if (hasPlayableServer(eps[e], activeShow)) {
+            return { seasonIdx: s, epIdx: e };
+          }
+        }
+      }
+      return null;
+    }
+
+    function renderMediaStage({ headingTitle, servers, selectedServerIdx = 0, sourceUrl }) {
+      playerTitle.textContent = headingTitle;
+      playerStage.innerHTML = "";
+
+      const fallbackUrl = (sourceUrl || "").trim();
+      if (fallbackUrl && fallbackUrl !== "#") {
+        headerSourceLink.href = fallbackUrl;
+        headerSourceLink.style.display = "inline-flex";
+      } else {
+        headerSourceLink.style.display = "none";
+      }
+
+      if (servers.length > 0) {
+        serverBar.style.display = "flex";
+        serverBar.innerHTML = `<span class="server-label">Servers:</span>`;
+        servers.forEach((srv, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `server-btn ${idx === selectedServerIdx ? "active" : ""}`;
+          btn.textContent = srv.name;
+          btn.addEventListener("click", () => {
+            renderMediaStage({ headingTitle, servers, selectedServerIdx: idx, sourceUrl });
+          });
+          serverBar.appendChild(btn);
+        });
+      } else {
+        serverBar.style.display = "none";
+        serverBar.innerHTML = "";
+      }
+
+      const activeServer = servers[selectedServerIdx];
+      const src = activeServer ? activeServer.url : "";
+
+      if (!src) {
+        const nextPlayable = activeSeasons.length
+          ? findNextPlayableIndices(activeSeasonIdx, activeEpIdx)
+          : null;
+
+        const box = document.createElement("div");
+        box.className = "missing-server-box";
+        box.innerHTML = `
+          <span class="missing-badge">Coming Soon · Server Pending</span>
+          <p style="font-size:0.95rem;font-weight:600;">${headingTitle}</p>
+          <p style="font-size:0.84rem;color:#a7a0c2;max-width:460px;">
+            Is episode/title ke liye abhi streaming server attach nahi hua hai. Naya link scrape/attach hote hi yahan play ho jayega.
+          </p>
+          <div class="missing-actions"></div>
+        `;
+
+        const actionsEl = box.querySelector(".missing-actions");
+
+        if (nextPlayable) {
+          const nextBtn = document.createElement("button");
+          nextBtn.type = "button";
+          nextBtn.className = "primary-action-btn";
+          const nextEpObj = activeSeasons[nextPlayable.seasonIdx]?.episodes?.[nextPlayable.epIdx];
+          nextBtn.textContent = `Next Playable: Ep ${nextEpObj?.ep ?? ""} →`;
+          nextBtn.addEventListener("click", () => {
+            selectEpisode(nextPlayable.seasonIdx, nextPlayable.epIdx);
+          });
+          actionsEl.appendChild(nextBtn);
+        }
+
+        if (fallbackUrl && fallbackUrl !== "#") {
+          const srcLink = document.createElement("a");
+          srcLink.href = fallbackUrl;
+          srcLink.target = "_blank";
+          srcLink.rel = "noopener noreferrer";
+          srcLink.className = "source-btn";
+          srcLink.textContent = "Open Source Page ↗";
+          actionsEl.appendChild(srcLink);
+        }
+
+        playerStage.appendChild(box);
+        return;
+      }
+
+      if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(src)) {
+        const video = document.createElement("video");
+        video.src = src;
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        playerStage.appendChild(video);
+      } else {
+        const iframe = document.createElement("iframe");
+        iframe.src = src;
+        iframe.referrerPolicy = "no-referrer-when-downgrade";
+        iframe.allow = "autoplay; encrypted-media; fullscreen";
+        playerStage.appendChild(iframe);
+      }
+
+      if (fallbackUrl && fallbackUrl !== "#") {
+        const bar = document.createElement("div");
+        bar.style.cssText = "margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:0.85rem;color:#a7a0c2;";
+        bar.innerHTML = `
+          <span>Agar koi server blank ya redirect kare toh upar se dusra server chunein ya source kholein:</span>
+          <a href="${fallbackUrl}" target="_blank" rel="noopener noreferrer" style="color:#c4b5fd;text-decoration:underline;">Open Source</a>
+        `;
+        playerStage.appendChild(bar);
+      }
+    }
+
+    function updatePrevNextButtons() {
+      if (!activeSeasons.length) {
+        prevEpBtn.style.display = "none";
+        nextEpBtn.style.display = "none";
+        return;
+      }
+
+      prevEpBtn.style.display = "inline-flex";
+      nextEpBtn.style.display = "inline-flex";
+
+      const isFirst = activeSeasonIdx === 0 && activeEpIdx === 0;
+      const lastSeasonIdx = activeSeasons.length - 1;
+      const lastEpIdx = (activeSeasons[lastSeasonIdx]?.episodes?.length || 1) - 1;
+      const isLast = activeSeasonIdx === lastSeasonIdx && activeEpIdx === lastEpIdx;
+
+      prevEpBtn.disabled = isFirst;
+      nextEpBtn.disabled = isLast;
+    }
+
+    function renderEpisodesGrid() {
+      const seasonObj = activeSeasons[activeSeasonIdx];
+      const allEpisodes = Array.isArray(seasonObj?.episodes) ? seasonObj.episodes : [];
+
+      const visibleEpisodes = allEpisodes
+        .map((epItem, origIdx) => ({ epItem, origIdx, playable: hasPlayableServer(epItem, activeShow) }))
+        .filter(({ playable }) => !onlyPlayableEpisodes || playable);
+
+      const playableCount = allEpisodes.filter((ep) => hasPlayableServer(ep, activeShow)).length;
+      epCountText.textContent = `${playableCount} playable / ${allEpisodes.length} total`;
+      episodesGrid.innerHTML = "";
+
+      if (!visibleEpisodes.length) {
+        episodesGrid.innerHTML = `<p style="color:#a7a0c2;font-size:0.85rem;">${
+          onlyPlayableEpisodes ? "Is season mein abhi playable episodes nahi hain." : "Is season mein episodes nahi hain."
+        }</p>`;
+        return;
+      }
+
+      visibleEpisodes.forEach(({ epItem, origIdx, playable }) => {
+        const epTitle = getEpisodeTitle(epItem);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `ep-btn ${origIdx === activeEpIdx ? "active" : ""} ${playable ? "" : "no-server"}`;
+        btn.innerHTML = `
+          <div class="ep-top-row">
+            <span class="ep-num">S${seasonObj.season || activeSeasonIdx + 1} · Ep ${epItem.ep}</span>
+            ${playable ? "" : `<span class="ep-pending-tag">Pending</span>`}
+          </div>
+          <span class="ep-name" title="${epTitle}">${epTitle}</span>
+        `;
+
+        btn.addEventListener("click", () => selectEpisode(activeSeasonIdx, origIdx));
+        episodesGrid.appendChild(btn);
+      });
+    }
+
+    function selectEpisode(seasonIdx, epIdx) {
+      const seasonObj = activeSeasons[seasonIdx];
+      if (!seasonObj || !Array.isArray(seasonObj.episodes) || !seasonObj.episodes[epIdx]) return;
+
+      activeSeasonIdx = seasonIdx;
+      activeEpIdx = epIdx;
+      seasonSelect.value = String(seasonIdx);
+
+      const epItem = seasonObj.episodes[epIdx];
+      const epTitle = getEpisodeTitle(epItem);
+      const servers = buildServerList(epItem, activeShow);
+      const epSourceUrl = (epItem.url || activeShow.url || "").trim();
+
+      renderEpisodesGrid();
+      updatePrevNextButtons();
+      renderEpisodeMeta(epItem);
+      renderMediaStage({
+        headingTitle: `${activeShow.title} — S${seasonObj.season || seasonIdx + 1} Ep ${epItem.ep}: ${epTitle}`,
+        servers,
+        selectedServerIdx: 0,
+        sourceUrl: epSourceUrl
+      });
+    }
+
+    onlyPlayableToggle.addEventListener("change", () => {
+      onlyPlayableEpisodes = onlyPlayableToggle.checked;
+      renderEpisodesGrid();
+    });
+
+    prevEpBtn.addEventListener("click", () => {
+      if (activeEpIdx > 0) {
+        selectEpisode(activeSeasonIdx, activeEpIdx - 1);
+      } else if (activeSeasonIdx > 0) {
+        const prevSeasonIdx = activeSeasonIdx - 1;
+        const prevEpisodes = activeSeasons[prevSeasonIdx]?.episodes || [];
+        if (prevEpisodes.length) selectEpisode(prevSeasonIdx, prevEpisodes.length - 1);
+      }
+    });
+
+    nextEpBtn.addEventListener("click", () => {
+      const currEpisodes = activeSeasons[activeSeasonIdx]?.episodes || [];
+      if (activeEpIdx + 1 < currEpisodes.length) {
+        selectEpisode(activeSeasonIdx, activeEpIdx + 1);
+      } else if (activeSeasonIdx + 1 < activeSeasons.length) {
+        selectEpisode(activeSeasonIdx + 1, 0);
+      }
+    });
+
+    function openPlayer(item) {
+      activeShow = item;
+      activeSeasons = Array.isArray(item.seasons)
+        ? item.seasons.filter((s) => Array.isArray(s.episodes) && s.episodes.length)
+        : [];
+
+      if (activeSeasons.length > 0) {
+        episodesPanel.style.display = "block";
+        seasonSelect.innerHTML = "";
+
+        activeSeasons.forEach((s, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = s.title || `Season ${s.season || idx + 1}`;
+          seasonSelect.appendChild(opt);
+        });
+
+        seasonSelect.onchange = () => selectEpisode(Number(seasonSelect.value) || 0, 0);
+
+        const firstPlayable = findNextPlayableIndices(0, -1);
+        if (firstPlayable) {
+          selectEpisode(firstPlayable.seasonIdx, firstPlayable.epIdx);
+        } else {
+          selectEpisode(0, 0);
+        }
+      } else {
+        episodesPanel.style.display = "none";
+        episodesGrid.innerHTML = "";
+        epMetaInfo.style.display = "none";
+        epMetaInfo.innerHTML = "";
+        updatePrevNextButtons();
+        renderMediaStage({
+          headingTitle: item.title,
+          servers: buildServerList(null, item),
+          selectedServerIdx: 0,
+          sourceUrl: item.url || ""
+        });
+      }
+
+      modal.classList.add("active");
+    }
+
+    function closePlayerModal() {
+      playerStage.innerHTML = "";
+      serverBar.innerHTML = "";
+      serverBar.style.display = "none";
+      epMetaInfo.style.display = "none";
+      epMetaInfo.innerHTML = "";
+      episodesPanel.style.display = "none";
+      episodesGrid.innerHTML = "";
+      modal.classList.remove("active");
+    }
+
+    function renderAnime(list) {
+      grid.innerHTML = "";
+
+      if (!list.length) {
+        grid.innerHTML = `<p style="color:#a7a0c2;">Koi title nahi mila.</p>`;
+        return;
+      }
+
+      list.forEach((item) => {
+        const saved = isSaved(item.title);
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <img src="${item.poster || ""}" alt="${item.title}" loading="lazy"
+               onerror="this.src='https://placehold.co/300x400/231d3d/a7a0c2?text=No+Poster'">
+          <div class="card-body">
+            <div class="card-title" title="${item.title}">${item.title}</div>
+            <div class="card-meta-row">
+              <div class="card-sub">${item.subLabel || item.meta || "Sub | Dub"}</div>
+              <button type="button" class="save-mini ${saved ? "saved" : ""}">${saved ? "Saved" : "+ List"}</button>
+            </div>
+          </div>
+        `;
+
+        card.querySelector(".save-mini").addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleWatchlist(item);
+        });
+
+        card.addEventListener("click", () => openPlayer(item));
+        grid.appendChild(card);
+      });
+    }
+
+    function applyFilters() {
+      if (onlyWatchlist) {
+        statusText.textContent = `Watchlist: ${watchlist.length} titles`;
+        renderAnime(watchlist);
+        return;
+      }
+
+      const q = searchInput.value.trim().toLowerCase();
+      const g = genreSelect.value.toLowerCase();
+
+      const filtered = animeData.filter((item) => {
+        const matchTitle = (item.title || "").toLowerCase().includes(q);
+        const matchGenre = g === "all" || (item.genre || "anime").toLowerCase() === g;
+        return matchTitle && matchGenre;
+      });
+
+      statusText.textContent = `Showing ${filtered.length} of ${animeData.length} titles`;
+      renderAnime(filtered);
+    }
+
+    async function loadCatalog() {
+      try {
+        const res = await fetch("./anime.json");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        animeData = Array.isArray(data) ? data : (data.items || []);
+        populateGenres(animeData);
+        applyFilters();
+      } catch (err) {
+        console.error("Failed to load anime.json:", err);
+        statusText.textContent = "anime.json load nahi ho paayi — Live Server check karein.";
+      }
+    }
+
+    searchInput.addEventListener("input", () => {
+      onlyWatchlist = false;
+      updateWatchlistBtn();
+      applyFilters();
+    });
+
+    genreSelect.addEventListener("change", () => {
+      onlyWatchlist = false;
+      updateWatchlistBtn();
+      applyFilters();
+    });
+
+    document.querySelectorAll(".nav-item[data-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        onlyWatchlist = false;
+        updateWatchlistBtn();
+        document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.filter;
+        const hasOption = Array.from(genreSelect.options).some((o) => o.value === target);
+        genreSelect.value = hasOption ? target : "all";
+        applyFilters();
+      });
+    });
+
+    document.getElementById("focusSearch").addEventListener("click", () => {
+      searchInput.focus();
+    });
+
+    watchlistBtn.addEventListener("click", () => {
+      onlyWatchlist = !onlyWatchlist;
+      updateWatchlistBtn();
+      applyFilters();
+    });
+
+    closeModal.addEventListener("click", closePlayerModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closePlayerModal();
+    });
+
+    updateWatchlistBtn();
+    loadCatalog();
+  </script>
+</body>
+
+</html>
